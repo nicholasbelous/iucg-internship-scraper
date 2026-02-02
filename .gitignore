@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.env/
+.env.*
+.vscode/
+.idea/
+
+# macOS
+.DS_Store
+
+# Credentials
+config/*_credentials.json
+config/*.yaml
+!config/sources.example.yaml
