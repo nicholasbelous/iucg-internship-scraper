@@ -8,7 +8,7 @@ def load_excel_path():
     """
     
     with open("config/output_paths.json") as fp:
-        data = data.load(fp)
+        data = json.load(fp)
     return Path(data["excel_path"])
 
 def write_jobs_to_excel(df: pd.DataFrame):
