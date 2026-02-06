@@ -1,5 +1,5 @@
 import pandas as pd
-from output import write_jobs_to_excel
+from src.output import write_jobs_to_excel
 
 def build_sample_dataframe() -> pd.DataFrame:
     data = [
