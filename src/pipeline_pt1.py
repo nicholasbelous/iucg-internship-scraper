@@ -1,32 +1,111 @@
 import pandas as pd
 from fetchers.jsearch import fetch_jobs
 from normalize import normalize_jsearch_job
+from output import write_jobs_to_excel
 
-def run_phase1():
-    query = "consulting internship"
-    search_params = {
-        "employment_type": "INTERN",
-        "remote_jobs_only": "false",
-        "date_posted": "month",  # 'any', 'month', 'week', or 'day'
-        "page": 1,
-        "num_pages": 2  # fetch ~20 results
-    }
+SEARCHES = [
+    {
+        "label": "Consulting",
+        "query": "consulting intern",
+        "params": {
+            "employment_type": "INTERN",
+            "location": "United States",
+            "remote_jobs_only": "false",
+            "date_posted": "week",
+            "page": 1,
+            "num_pages": 2,
+        },
+    },
+    {
+        "label": "Data / Analytics",
+        "query": "data analytics intern",
+        "params": {
+            "employment_type": "INTERN",
+            "location": "United States",
+            "remote_jobs_only": "false",
+            "date_posted": "week",
+            "page": 1,
+            "num_pages": 2,
+        },
+    },
+    {
+        "label": "Data Engineering",
+        "query": "data engineer intern",
+        "params": {
+            "employment_type": "INTERN",
+            "location": "United States",
+            "remote_jobs_only": "false",
+            "date_posted": "week",
+            "page": 1,
+            "num_pages": 2,
+        },
+    },
+    {
+        "label": "Data Science",
+        "query": "data science intern",
+        "params": {
+            "employment_type": "INTERN",
+            "location": "United States",
+            "remote_jobs_only": "false",
+            "date_posted": "week",
+            "page": 1,
+            "num_pages": 2,
+        },
+    },
+]
 
-    raw_jobs = fetch_jobs(query, **search_params)
-    if not raw_jobs:
-        print("No jobs returned from JSearch.")
+COLUMNS = [
+    ("date_posted", "Date Posted"),
+    ("company", "Company"),
+    ("title", "Title"),
+    ("location", "Location"),
+    ("url", "URL"),
+    ("employment_type", "Type"),
+    ("category", "Category"),
+]
+
+
+def fetch_and_normalize(search_def):
+    raw_jobs = fetch_jobs(search_def["query"], **search_def["params"])
+    normalized = [
+        normalize_jsearch_job(job, source_label="JSearch") for job in raw_jobs
+    ]
+    df = pd.DataFrame(normalized)
+    if df.empty:
+        return df
+
+    df["category"] = search_def["label"]
+    df = df.dropna(subset=["title", "url"])
+    return df
+
+
+def run_pipeline():
+    frames = []
+    for search_def in SEARCHES:
+        df = fetch_and_normalize(search_def)
+        if df.empty:
+            print(f"No results for {search_def['label']}")
+        else:
+            print(f"Found {len(df)} results for {search_def['label']}")
+            frames.append(df)
+
+    if not frames:
+        print("No jobs found across all searches.")
         return
 
-    normalized = [normalize_jsearch_job(job, source_label="JSearch – Consulting") for job in raw_jobs]
-    df = pd.DataFrame(normalized)
+    combined = pd.concat(frames, ignore_index=True)
 
-    # Basic cleanup and sort
-    df = df.dropna(subset=["title", "url"])
-    df = df.sort_values("date_posted", ascending=False, na_position="last")
+    subset = combined[[old for old, _ in COLUMNS]].rename(columns=dict(COLUMNS))
+    deduped = subset.drop_duplicates(subset=["Title", "Company", "Location", "URL"])
+    deduped = deduped.sort_values("Date Posted", ascending=False)
 
-    output_path = "data/jsearch_consulting_internships.csv"
-    df.to_csv(output_path, index=False)
-    print(f"Fetched {len(df)} jobs. Saved to {output_path}")
+    # Optional: save CSV
+    csv_path = "data/jsearch_internships_combined.csv"
+    deduped.to_csv(csv_path, index=False)
+    print(f"Saved CSV to {csv_path}")
+
+    write_jobs_to_excel(deduped)
+    print("Excel updated.")
 
 if __name__ == "__main__":
-    run_phase1()
+    run_pipeline()
