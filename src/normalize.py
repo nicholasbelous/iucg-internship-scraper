@@ -2,6 +2,34 @@ import re
 from datetime import datetime, timedelta
 from dateutil import parser
 
+def format_location(job: dict) -> str | None:
+    city = job.get("job_city")
+    state = job.get("job_state")
+    country = job.get("job_country")
+
+    def clean(part):
+        if not part:
+            return None
+        part = str(part).strip()
+        return part.title()
+
+    city = clean(city)
+    state = clean(state)
+    country = clean(country)
+
+    if city and state:
+        return f"{city}, {state}"
+    if city and country:
+        return f"{city}, {country}"
+    if state and country:
+        return f"{state}, {country}"
+    if city:
+        return city
+    if state:
+        return state
+    if country:
+        return country
+    return None
 
 def _parse_job_posted(value: str):
     if not value:
@@ -39,23 +67,25 @@ def _parse_job_posted(value: str):
 
     return None
 
-
 def normalize_jsearch_job(job: dict, source_label: str = "JSearch") -> dict:
-    salary_info = job.get("job_salary") or {}  # ensures it's a dict
+    salary_info = job.get("job_salary") or {}
+
+    apply_link = job.get("job_apply_link")
+    if not apply_link:
+        apply_link = job.get("job_link")  # simple fallback
 
     return {
         "title": job.get("job_title"),
         "company": job.get("employer_name"),
-        "location": job.get("job_city") or job.get("job_state") or job.get("job_country"),
-        "url": job.get("job_apply_link") or job.get("job_apply_is_direct"),
+        "location": format_location(job),
+        "url": apply_link,
         "date_posted": _parse_job_posted(job.get("job_posted_at")),
         "description": job.get("job_description"),
-        "source": source_label,
+        "platform": job.get("job_publisher"),
         "employment_type": job.get("job_employment_type"),
         "salary_min": salary_info.get("min"),
         "salary_max": salary_info.get("max"),
         "salary_currency": salary_info.get("currency"),
-        "via": job.get("job_publisher"),
         "job_id": job.get("job_id"),
         "raw": job,
     }

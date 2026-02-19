@@ -6,7 +6,7 @@ from output import append_jobs_to_excel
 
 SEARCH_GROUPS = [
     {
-        "sheet_name": "Consulting",
+        "sheet_name": "Consulting - Raw",
         "queries": [
             {
                 "label": "Consulting",
@@ -35,7 +35,7 @@ SEARCH_GROUPS = [
         ],
     },
     {
-        "sheet_name": "Data & Analytics",
+        "sheet_name": "Data & Analytics - Raw",
         "queries": [
             {
                 "label": "Data Analytics",
@@ -84,8 +84,6 @@ COLUMN_MAPPING = [
     ("location", "Location"),
     ("url", "URL"),
     ("employment_type", "Type"),
-    ("source", "Source"),
-    ("category", "Category"),
 ]
 
 
