@@ -1,5 +1,5 @@
 import re
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, UTC
 from dateutil import parser
 
 def format_location(job: dict) -> str | None:
@@ -44,9 +44,9 @@ def _parse_job_posted(value: str):
     lowered = value.lower().strip()
 
     if lowered in {"just posted", "today"}:
-        return datetime.utcnow().date().isoformat()
+        return datetime.now(UTC).date().isoformat()
     if lowered == "yesterday":
-        return (datetime.utcnow().date() - timedelta(days=1)).isoformat()
+        return (datetime.now(UTC).date() - timedelta(days=1)).isoformat()
 
     match = re.search(r"(\d+)\s+(minute|hour|day|week|month|year)s?\s+ago", lowered)
     if match:
@@ -62,13 +62,16 @@ def _parse_job_posted(value: str):
         }
         delta_days = conversions.get(unit, 0)
         if unit in {"minute", "hour"} and num >= 0:
-            return datetime.utcnow().date().isoformat()
-        return (datetime.utcnow().date() - timedelta(days=delta_days)).isoformat()
+            return datetime.now(UTC).date().isoformat()
+        return (datetime.now(UTC).date() - timedelta(days=delta_days)).isoformat()
 
     return None
 
 def normalize_jsearch_job(job: dict, source_label: str = "JSearch") -> dict:
-    salary_info = job.get("job_salary") or {}
+    salary_info = job.get("job_salary")
+    if not isinstance(salary_info, dict):
+        # Some API responses may include salary as a simple value (int/str) instead of object
+        salary_info = {}
 
     apply_link = job.get("job_apply_link")
     if not apply_link:
@@ -83,8 +86,6 @@ def normalize_jsearch_job(job: dict, source_label: str = "JSearch") -> dict:
         "description": job.get("job_description"),
         "platform": job.get("job_publisher"),
         "employment_type": job.get("job_employment_type"),
-        "salary_min": salary_info.get("min"),
-        "salary_max": salary_info.get("max"),
         "salary_currency": salary_info.get("currency"),
         "job_id": job.get("job_id"),
         "raw": job,

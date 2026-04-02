@@ -1,5 +1,5 @@
 import pandas as pd
-from src.output import write_jobs_to_excel
+from src.output import append_jobs_to_excel
 
 def build_sample_dataframe() -> pd.DataFrame:
     data = [
@@ -35,5 +35,5 @@ def build_sample_dataframe() -> pd.DataFrame:
 
 if __name__ == "__main__":
     df = build_sample_dataframe()
-    write_jobs_to_excel(df)
+    append_jobs_to_excel(df, sheet_name="Test")
     print("Sample data written to Excel successfully!")

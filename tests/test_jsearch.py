@@ -34,7 +34,7 @@ def test_fetch_jobs_handles_multiple_pages(monkeypatch):
     ]
     requests_called_with = []
 
-    def fake_get(url, headers, params, timeout):
+    def fake_get(self, url, headers, params, timeout):
         requests_called_with.append(params.copy())
         payload = page_payloads.pop(0)
 
@@ -45,7 +45,7 @@ def test_fetch_jobs_handles_multiple_pages(monkeypatch):
 
     # Patch dependencies
     monkeypatch.setattr(jsearch, "load_api_key", lambda: "fake-key")
-    monkeypatch.setattr(jsearch.requests, "get", fake_get)
+    monkeypatch.setattr(jsearch.requests.Session, "get", fake_get)
 
     # Act
     results = jsearch.fetch_jobs(
@@ -62,3 +62,24 @@ def test_fetch_jobs_handles_multiple_pages(monkeypatch):
         {"query": "consulting internship", "page": 2, "location": "United States"},
         {"query": "consulting internship", "page": 3, "location": "United States"},
     ]
+
+
+def test_normalize_jsearch_job_handles_non_dict_salary():
+    from src.normalize import normalize_jsearch_job
+
+    job = {
+        "job_title": "Test",
+        "employer_name": "Acme",
+        "job_salary": 100000,
+        "job_apply_link": "https://example.com/apply",
+        "job_posted_at": "1 day ago",
+        "job_description": "desc",
+        "job_publisher": "JSearch",
+        "job_employment_type": "INTERN",
+        "job_id": "123",
+    }
+
+    normalized = normalize_jsearch_job(job)
+    assert normalized["salary_currency"] is None
+    assert normalized["title"] == "Test"
+    assert normalized["company"] == "Acme"
