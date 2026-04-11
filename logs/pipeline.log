@@ -18,3 +18,15 @@ Disabling cron entry after 2025-05-01.
 Disabling cron entry after 2025-05-01.
 Disabling cron entry after 2025-05-01.
 Disabling cron entry after 2025-05-01.
+2026-04-11 18:02:16 INFO [internship_pipeline] Processing sheet group 'Consulting - Raw'.
+2026-04-11 18:02:23 INFO [internship_pipeline] 18 results for Consulting (consulting intern).
+2026-04-11 18:02:29 INFO [internship_pipeline] 10 results for Strategy (strategy intern).
+2026-04-11 18:02:29 INFO [internship_pipeline] Saved CSV snapshot to /Users/nick/nick_vscode/iucg-internship-scraper/data/jsearch_consulting_-_raw.csv.
+2026-04-11 18:02:29 INFO [internship_pipeline] Sheet 'Consulting - Raw' updated. existing=168 incoming=28 duplicates_removed=0 total=196
+2026-04-11 18:02:29 INFO [internship_pipeline] Processing sheet group 'Data & Analytics - Raw'.
+2026-04-11 18:02:37 INFO [internship_pipeline] 20 results for Data Analytics (data analytics intern).
+2026-04-11 18:02:40 INFO [internship_pipeline] 10 results for Data Engineering (data engineer intern).
+2026-04-11 18:02:46 INFO [internship_pipeline] 10 results for Data Science (data science intern).
+2026-04-11 18:02:46 INFO [internship_pipeline] Saved CSV snapshot to /Users/nick/nick_vscode/iucg-internship-scraper/data/jsearch_data_analytics_-_raw.csv.
+2026-04-11 18:02:47 INFO [internship_pipeline] Sheet 'Data & Analytics - Raw' updated. existing=238 incoming=40 duplicates_removed=1 total=277
+2026-04-11 18:02:47 INFO [internship_pipeline] Pipeline complete. sheets_updated=2 queries_succeeded=5 queries_failed=0 rows_fetched=68 rows_added_after_dedupe=67 duplicates_removed=1
