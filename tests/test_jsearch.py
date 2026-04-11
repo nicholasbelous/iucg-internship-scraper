@@ -18,8 +18,13 @@ def test_load_api_key_reads_config(tmp_path, monkeypatch):
 
     # Make sure jsearch looks in our temporary repository root
     monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("JSEARCH_API_KEY", raising=False)
 
     assert jsearch.load_api_key() == "fake-key"
+
+def test_load_api_key_prefers_env(monkeypatch):
+    monkeypatch.setenv("JSEARCH_API_KEY", "env-key")
+    assert jsearch.load_api_key() == "env-key"
 
 
 def test_fetch_jobs_handles_multiple_pages(monkeypatch):
